@@ -61,7 +61,7 @@ Match the terminal return to the parent's recorded run, expected worker, source 
 python <skill>/scripts/detached_receipt.py claim --receipt <receipt> --state-dir <claims> --run-id <run UUID> --parent-thread <parent UUID> --artifact-root <artifact root>
 ```
 
-The helper validates the schema, identities, artifact boundary and hashes, then creates an exclusive local claim. It validates local handling; the coordinator still checks the actual result and terminal evidence.
+The helper validates the schema, identities, artifact boundary and hashes, then creates an exclusive local claim. Before accepting completion, compare the full receipt with the original assignment. Match each required check name and its result, including repeated names. Confirm every expected artifact by path and digest. Hold missing, renamed, duplicate or unassigned checks for reconciliation. A count or compact summary cannot establish coverage. It validates local handling; the coordinator still checks the actual result and terminal evidence.
 
 - `claimed`: verify the completed outcome or handle the recorded blocker/failure within existing authority. Record the accepted disposition before archival.
 - `duplicate`: the receipt already entered handling; do not repeat integration or checks. A previous claim alone does not prove integration completed—use the existing disposition for recovery.

@@ -97,6 +97,18 @@ class CompactEvidenceCliTests(unittest.TestCase):
         self.assertIsNone(summary["failures"])
         self.assertIsNone(summary["unknowns"])
 
+    def test_receipt_projection_does_not_confirm_contradictory_completion(self):
+        value = {"version": 1, "outcome": "completed", "summary": "done",
+                 "checks": [{"name": "check", "result": "pass"}], "artifacts": [{"path":"file"}]}
+        for checks, artifacts in (([], value["artifacts"]), (value["checks"], []),
+                                  ([{"result":"pass"}], value["artifacts"]),
+                                  *[([{"name":"check", "result":r}], value["artifacts"])
+                                    for r in ("fail", "not_run", "invalid")]):
+            result, _, _ = self.cli("receipt", dict(value, checks=checks, artifacts=artifacts))
+            summary = json.loads(result.stdout)
+            self.assertEqual(summary["status"], "unknown")
+            self.assertEqual(summary["category"], "inconsistent_completion")
+
     def test_receipt_counts_every_failed_and_unknown_check_without_dumping_artifacts(self):
         value = {"version": 1, "run_id": "run-1", "parent_thread_id": "parent-1", "outcome": "failed",
                  "summary": "Exact failure result " + "s"*3000,

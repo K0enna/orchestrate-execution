@@ -68,6 +68,12 @@ def project(source, kind):
                           final_answer=value["summary"][:1200], checks=counts,
                           failures=counts["fail"], unknowns=counts["unknown"] + counts["not_run"],
                           nonpassing_checks=samples, artifact_count=len(value["artifacts"]))
+            # Projection cannot authenticate artifacts or know the assignment.
+            # Do not echo a completion contradicted by the receipt itself.
+            if value["outcome"] == "completed" and (
+                    not value["artifacts"] or not checks or counts["pass"] != len(checks)
+                    or any(not isinstance(c.get("name"), str) or not c["name"].strip() for c in checks)):
+                result.update(status="unknown", category="inconsistent_completion")
             result["omissions"] = {"summary_characters": max(0, len(value["summary"])-1200),
                 "nonpassing_check_details": counts["fail"]+counts["unknown"]+counts["not_run"]-len(samples),
                 "nonpassing_check_name_characters": 0,
